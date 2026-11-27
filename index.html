@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escalas 2027 · Calendário da equipe</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f6f4;--card:#fff;--ink:#16252b;--mute:#5a6b70;--line:#d8e1de;
+--r:#6b5b95;--rb:#ece8f6;--h:#1b7f6b;--hb:#dcf1ec;--p:#c2570c;--pb:#fbe9da;--v:#b03a6e;--vb:#f8e2ec;--warn:#fff4c9;--warni:#6b5300}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#111a1d;--card:#1a2528;--ink:#e6efed;--mute:#9bb0b0;--line:#2c3b3f;
+--r:#b9a9ec;--rb:#2b2540;--h:#6fd3bd;--hb:#17332e;--p:#f0a46a;--pb:#3a2616;--v:#ee9bc0;--vb:#3a1e2c;--warn:#3a3210;--warni:#f3dc86}}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 14px 40px}
+h1{font:700 1.5rem/1.2 "Atkinson Hyperlegible","Segoe UI",sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:.95rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.f{border:2px solid var(--c);background:var(--cb);color:var(--c);border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.f[aria-pressed="false"]{background:transparent;opacity:.55;text-decoration:line-through}
+.f:focus-visible,.nav button:focus-visible,.m:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nav h2{flex:1;margin:0;font-size:1.35rem;text-align:center}
+.nav button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;width:44px;height:40px;font-size:1.2rem;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.months{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.m{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.m[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dow{background:var(--card);text-align:center;font-size:.75rem;color:var(--mute);padding:5px 0;font-weight:600}
+.d{background:var(--card);min-height:84px;padding:4px;display:flex;flex-direction:column;gap:3px}
+.d.o{background:var(--bg);opacity:.6}
+.d .n{font-size:.78rem;color:var(--mute)}
+.d.t .n{background:var(--ink);color:var(--bg);border-radius:999px;width:22px;text-align:center;font-weight:700}
+.chip{font-size:.7rem;line-height:1.25;border-left:4px solid var(--c);background:var(--cb);color:var(--ink);padding:2px 4px;border-radius:3px;overflow:hidden}
+.chip b{color:var(--c)}
+.note{background:var(--warn);color:var(--warni);border-radius:8px;padding:8px 12px;margin:12px 0 0;font-size:.9rem}
+.list{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.list li{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:9px 12px;display:grid;grid-template-columns:76px 1fr;gap:2px 10px}
+.list .dt{font-weight:700}
+.list .dt small{display:block;color:var(--mute);font-weight:400}
+.list .tt{font-weight:700;color:var(--c)}
+.list .ex{color:var(--mute);font-size:.88rem}
+.empty{color:var(--mute);padding:14px 0}
+.R{--c:var(--r);--cb:var(--rb)}.H{--c:var(--h);--cb:var(--hb)}.P{--c:var(--p);--cb:var(--pb)}.V{--c:var(--v);--cb:var(--vb)}
+@media (max-width:640px){.d{min-height:62px}.chip{font-size:0;padding:0;height:8px;border-left-width:0;background:var(--c)}.chip *{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Escalas 2027</h1>
+<p class="sub">Calendário mês a mês da equipe. Sem choque de horário entre as escalas.</p>
+<div class="legend" id="legend"></div>
+<div class="months" id="months"></div>
+<div class="nav"><button id="prev" aria-label="Mês anterior">‹</button><h2 id="title"></h2><button id="next" aria-label="Próximo mês">›</button></div>
+<div id="cal"></div>
+<div id="notes"></div>
+<ul class="list" id="list"></ul>
+</main>
+<script>
+var T={
+R:{n:"Reunião",h:"8h",s:"Reunião 8h"},
+H:{n:"Hiperdia (manhã)",h:"manhã",s:"Hiperdia"},
+P:{n:"Puericultura + Bolsa Família",h:"14h–18h",l:"Ipê Azul",s:"Puericultura 14h"},
+V:{n:"Preventivo + Bolsa Família",h:"7h30–10h30",l:"Vô Cuca",s:"Preventivo 7h30"}};
+var MES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+var DS=["dom","seg","ter","qua","qui","sex","sáb"];
+var E=[
+[0,6,"R"],[0,13,"H","Ilma e Sandra"],[0,20,"R"],[0,20,"P"],[0,27,"H","David e Luzia"],
+[1,3,"H","Renata, Andrea e Sérgio"],[1,17,"P"],[1,23,"V"],[1,24,"R"],
+[2,3,"H","Ilma e Sandra"],[2,10,"H","David e Luzia"],[2,17,"R"],[2,17,"P"],
+[3,7,"R"],[3,14,"H","Renata e Andrea"],[3,14,"P","Trocado do dia 21 (feriado)"],[3,21,"R","Tiradentes: confirmar"],[3,27,"V"],[3,28,"H","Sérgio"],
+[4,19,"H","Ilma e Sandra"],[4,26,"H","David e Luzia"],
+[5,2,"R"],[5,9,"H","Renata e Andrea"],[5,16,"R"],[5,16,"P"],[5,23,"H","Sérgio"],[5,29,"V"],
+[6,7,"H","Ilma e Sandra"],[6,14,"H","David e Luzia"],[6,21,"R"],
+[7,4,"R"],[7,11,"H","Renata e Andrea"],[7,18,"R"],[7,18,"P"],[7,25,"H","Sérgio"],[7,31,"V"],
+[8,1,"R"],[8,8,"H","Ilma e Sandra"],[8,15,"R"],[8,15,"P"],[8,22,"H","David e Luzia"],[8,28,"V"],
+[9,6,"H","Renata e Andrea"],[9,20,"H","Sérgio"],[9,26,"V"],
+[10,3,"H","Ilma e Sandra"],[10,10,"H","David e Luzia"],[10,17,"H","Renata e Andrea"],[10,17,"P"],[10,24,"H","Sérgio"]];
+var N={
+1:["Hiperdia suspenso de 08 a 22/02 (férias médicas)."],
+4:["Sem Puericultura e Preventivo.","Hiperdia suspenso de 17 a 31/05 (conferir com a coordenação: há Hiperdia listado nos dias 19 e 26)."],
+6:["Sem Puericultura e Preventivo."],
+9:["Sem Puericultura."],
+11:["Sem atendimento em dezembro."]};
+var on={R:1,H:1,P:1,V:1},cur=0,now=new Date();
+if(now.getFullYear()==2027)cur=now.getMonth();
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function ev(m){return E.filter(function(e){return e[0]==m&&on[e[2]]})}
+function lab(e){var t=T[e[2]];return e[2]=="H"?"Hiperdia: "+e[3]:t.s}
+function render(){
+var L=document.getElementById("legend");
+L.innerHTML=Object.keys(T).map(function(k){return '<button class="f '+k+'" aria-pressed="'+(on[k]?"true":"false")+'" data-k="'+k+'">'+T[k].n+'</button>'}).join("");
+L.querySelectorAll("button").forEach(function(b){b.onclick=function(){on[b.dataset.k]=on[b.dataset.k]?0:1;render()}});
+var M=document.getElementById("months");
+M.innerHTML=MES.map(function(n,i){return '<button class="m" data-i="'+i+'"'+(i==cur?' aria-current="true"':'')+'>'+n.slice(0,3)+'</button>'}).join("");
+M.querySelectorAll("button").forEach(function(b){b.onclick=function(){cur=+b.dataset.i;render()}});
+document.getElementById("title").textContent=MES[cur]+" 2027";
+document.getElementById("prev").disabled=cur==0;
+document.getElementById("next").disabled=cur==11;
+var first=new Date(2027,cur,1).getDay(),days=new Date(2027,cur+1,0).getDate(),h=DS.map(function(d){return '<div class="dow">'+d+'</div>'}).join("");
+var all=ev(cur);
+for(var i=0;i<first;i++)h+='<div class="d o"></div>';
+for(var d=1;d<=days;d++){
+var t=now.getFullYear()==2027&&now.getMonth()==cur&&now.getDate()==d;
+h+='<div class="d'+(t?' t':'')+'"><span class="n">'+d+'</span>'+all.filter(function(e){return e[1]==d}).map(function(e){return '<div class="chip '+e[2]+'" title="'+esc(T[e[2]].n)+'"><b>'+esc(lab(e))+'</b></div>'}).join("")+'</div>'}
+var rest=(7-(first+days)%7)%7;for(i=0;i<rest;i++)h+='<div class="d o"></div>';
+document.getElementById("cal").innerHTML='<div class="grid">'+h+'</div>';
+document.getElementById("notes").innerHTML=(N[cur]||[]).map(function(x){return '<p class="note">'+esc(x)+'</p>'}).join("");
+var li=document.getElementById("list");
+li.innerHTML=all.length?all.map(function(e){var t=T[e[2]],ex=[];
+if(e[2]=="H")ex.push("Equipe: "+e[3]);else if(e[3])ex.push(e[3]);
+if(t.l)ex.push("Local: "+t.l);
+if(all.filter(function(o){return o[1]==e[1]}).length>1)ex.push("Mesmo dia que outra escala, sem choque de horário");
+var d=e[1],wd=DS[new Date(2027,cur,d).getDay()];
+return '<li class="'+e[2]+'"><div class="dt">'+(d<10?"0":"")+d+'<small>'+wd+'</small></div><div><div class="tt">'+t.n+' · '+t.h+'</div>'+(ex.length?'<div class="ex">'+esc(ex.join(" · "))+'</div>':'')+'</div></li>'}).join(""):'<li class="empty" style="display:block;border:0;background:none">Nenhuma escala neste mês com os filtros atuais.</li>'}
+document.getElementById("prev").onclick=function(){if(cur>0){cur--;render()}};
+document.getElementById("next").onclick=function(){if(cur<11){cur++;render()}};
+render();
+</script>
+</body>
+</html>
